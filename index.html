@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Map with Phone Number Pinning</title>
+  <!-- Include Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    /* Style for the map container */
+    #map {
+      height: 100vh; /* Full viewport height */
+      width: 100%;
+      position: relative;
+    }
+
+    /* Style for the input box overlayed on the map */
+    #phoneInput {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1000;
+      padding: 12px 20px;
+      font-size: 16px;
+      width: 250px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">Location Map</h2>
+  <!-- Map container -->
+  <div id="map">
+    <!-- Input box in the middle of the map -->
+    <input type="text" id="phoneInput" placeholder="Enter phone number" />
+  </div>
+
+  <!-- Include Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Initialize the map centered at Dubai
+    var map = L.map('map').setView([25.276987, 55.296249], 10);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Optional: Add an initial marker
+    var initialMarker = L.marker([25.276987, 55.296249]).addTo(map)
+      .bindPopup('UAE Location');
+
+    // Dictionary of phone numbers to locations
+    var phoneLocations = {
+      '1234567890': [25.276987, 55.296249], // Dubai
+      '0987654321': [24.7136, 46.6753],    // Riyadh
+      '5555555555': [51.5074, -0.1278]     // London
+    };
+
+    // Handle Enter key press in the input box
+    document.getElementById('phoneInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        var number = e.target.value.trim();
+        if (phoneLocations[number]) {
+          var coords = phoneLocations[number];
+
+          // Drop a marker at the location
+          L.marker(coords).addTo(map)
+            .bindPopup('Location for ' + number)
+            .openPopup();
+
+          // Center the map on the new location
+          map.setView(coords, 14);
+        } else {
+          alert('Phone number not found!');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
